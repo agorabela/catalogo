@@ -141,7 +141,12 @@
   .desc{font-size:13px;line-height:1.4;color:var(--tinta-2);font-weight:300;margin-top:4px;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .pie{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px;gap:6px}
-  .precio{font-size:17px;font-weight:500;color:var(--oliva)}
+  .precio{font-size:17px;font-weight:500;color:var(--oliva);line-height:1.15}
+  .bs{display:block;font-size:11px;font-weight:400;color:var(--tinta-2);letter-spacing:.01em;margin-top:2px;white-space:nowrap}
+  .bs:empty{display:none}
+  .det-precio .bs{display:inline;font-size:14px;margin-left:8px}
+  .tasa-nota{font-size:12px;color:var(--tinta-2);text-align:right;margin-top:-2px}
+  .tasa-nota:empty{display:none}
   .agregar{
     width:38px;height:38px;border-radius:50%;background:var(--oliva);color:var(--papel);display:grid;place-items:center;
     transition:transform .15s, background .2s;flex:none
@@ -238,7 +243,8 @@
   .linea-c .sub{font-weight:500;color:var(--oliva);text-align:right}
   .quitar{display:block;margin:6px 0 0 auto;font-size:12px;color:var(--tinta-2);text-decoration:underline}
   .totales{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 6px}
-  .totales strong{font-size:22px;color:var(--oliva);font-weight:500}
+  .totales strong{font-size:22px;color:var(--oliva);font-weight:500;text-align:right}
+  .totales strong .bs{font-size:12px}
   .nota{background:var(--papel-2);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;color:var(--tinta-2);margin-top:10px;display:flex;gap:10px}
   .nota svg{flex:none;width:18px;height:18px;color:var(--oliva);margin-top:1px}
   .btn.wa svg{width:20px;height:20px}
@@ -441,6 +447,28 @@
   const $ = s => document.querySelector(s);
   const M = D.tienda.moneda;
   const dinero = n => M + n.toFixed(2);
+
+  /* ---------- tasa oficial BCV (bolívares por dólar) ---------- */
+  const TASA_KEY = "agorabela-tasa-bcv";
+  let tasa = null;   // { valor, fecha }
+  try { tasa = JSON.parse(localStorage.getItem(TASA_KEY)); } catch(e) {}
+  const fmtBs = new Intl.NumberFormat("es-VE", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const bolivares = n => tasa ? "Bs. " + fmtBs.format(n * tasa.valor) : "";
+  const bs = n => `<small class="bs">${bolivares(n)}</small>`;
+  const fechaTasa = () => tasa ? new Date(tasa.fecha).toLocaleDateString("es-VE", {day:"2-digit", month:"2-digit", timeZone:"America/Caracas"}) : "";
+  const notaTasa = () => tasa ? `Tasa BCV del ${fechaTasa()}: Bs. ${fmtBs.format(tasa.valor)} por dólar` : "";
+  async function actualizarTasa() {
+    try {
+      const r = await fetch("https://ve.dolarapi.com/v1/dolares/oficial", {cache: "no-store"});
+      const j = await r.json();
+      const v = Number(j.promedio);
+      if (!(v > 0)) return;
+      const nueva = { valor: v, fecha: j.fechaActualizacion || new Date().toISOString() };
+      const cambio = !tasa || tasa.valor !== nueva.valor;
+      tasa = nueva; localStorage.setItem(TASA_KEY, JSON.stringify(tasa));
+      if (cambio) { pintar(false); if (abierta === $("#hojaCarrito")) pintarCarrito(); }
+    } catch (e) { /* sin conexión a la tasa: se usa la última guardada o solo dólares */ }
+  }
   const HOJA = "assets/hoja-oliva.png";
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -540,7 +568,7 @@
           <h2 class="nombre"><button data-ver="${esc(p.id)}" style="text-align:left">${esc(p.nombre)}</button></h2>
           <p class="desc">${esc(p.descripcion)}</p>
           <div class="pie">
-            <span class="precio">${dinero(p.precio)}</span>
+            <span class="precio">${dinero(p.precio)}${bs(p.precio)}</span>
             <button class="agregar ${en ? "listo" : ""}" data-add="${esc(p.id)}" ${p.disponible ? "" : "disabled"}
               aria-label="${p.disponible ? "Agregar " + esc(p.nombre) + " al carrito" : "Agotado"}">
               ${en ? `<span style="font-size:14px;font-weight:600">${en}</span>`
@@ -612,6 +640,7 @@
       ...lineas,
       "",
       `*Total: ${dinero(t)}* (${n} ${n === 1 ? "producto" : "productos"})`,
+      ...(tasa ? [`≈ ${bolivares(t)} (tasa BCV del ${fechaTasa()}: Bs. ${fmtBs.format(tasa.valor)})`] : []),
       "",
       `Nombre: ${c.nombre}`,
       ...(c.ciudad ? [`Ciudad / estado: ${c.ciudad}`] : []),
@@ -626,7 +655,7 @@
     $("#carCuerpo").innerHTML = `
       <button class="volver" id="volverLista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Volver al carrito</button>
       <div class="res-pedido"><b>Tu pedido</b><br>${Object.entries(carrito).map(([id,q]) => `${q} × ${esc(porId(id).nombre)}`).join("<br>")}
-        <div class="tot"><span>Total (${n} ${n === 1 ? "producto" : "productos"})</span><strong>${dinero(t)}</strong></div></div>
+        <div class="tot"><span>Total (${n} ${n === 1 ? "producto" : "productos"})</span><strong>${dinero(t)}${bs(t)}</strong></div></div>
       <label class="campo" id="campoNombre"><span>Tu nombre</span>
         <input id="cNombre" autocomplete="name" maxlength="60" value="${esc(cliente.nombre || "")}" placeholder="Ej.: María Pérez">
         <div class="msj-error">Escribe tu nombre para que sepamos de quién es el pedido.</div></label>
@@ -674,9 +703,10 @@
             <button data-menos="${esc(id)}" aria-label="Quitar uno">−</button><span>${c}</span><button data-mas="${esc(id)}" aria-label="Agregar uno">+</button>
           </div>
         </div>
-        <div><div class="sub">${dinero(c * p.precio)}</div><button class="quitar" data-quitar="${esc(id)}">Quitar</button></div>
+        <div><div class="sub">${dinero(c * p.precio)}${bs(c * p.precio)}</div><button class="quitar" data-quitar="${esc(id)}">Quitar</button></div>
       </div>`; }).join("") + `
-      <div class="totales"><span>Total (${n} ${n === 1 ? "producto" : "productos"})</span><strong>${dinero(t)}</strong></div>
+      <div class="totales"><span>Total (${n} ${n === 1 ? "producto" : "productos"})</span><strong>${dinero(t)}${bs(t)}</strong></div>
+      <div class="tasa-nota">${notaTasa()}</div>
       <div class="nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
         <span>${WA
           ? "No pagas aquí: envías tu pedido por WhatsApp y te confirmamos disponibilidad, envío y forma de pago."
@@ -750,7 +780,7 @@
       ${foto(p, "det-foto")}</div>
       <span class="cat-txt">${esc(p.categoria)}</span>
       <h2 class="det-nombre">${esc(p.nombre)}</h2>
-      <div class="det-precio">${dinero(p.precio)}</div>
+      <div class="det-precio">${dinero(p.precio)}${bs(p.precio)}</div>
       <span class="estado ${p.disponible ? "" : "no"}">${p.disponible ? "Disponible" : "Agotado por ahora"}</span>
       <p class="det-desc">${esc(p.descripcion)}</p>
       <div style="margin-top:18px">
@@ -785,6 +815,7 @@
 
   pintarChips();
   refrescar();
+  actualizarTasa();
   pintar(true);
 })();
 </script>
