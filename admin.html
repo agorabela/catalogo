@@ -218,7 +218,14 @@
         <input name="envios" maxlength="120"></label>
       <label class="campo"><span>WhatsApp que recibe los pedidos</span>
         <input name="whatsapp" inputmode="tel" placeholder="Ej. 584121234567" maxlength="20">
-        <small>Con código de país y sin «+», espacios ni guiones. Se usará en la fase 3 para el botón «Enviar pedido».</small></label>
+        <small>Con código de país y sin «+», espacios ni guiones. Recibe los pedidos del carrito y sale como botón en el pie del catálogo.</small></label>
+
+      <div class="grupo">Redes sociales</div>
+      <label class="campo"><span>Instagram</span>
+        <input name="instagram" inputmode="url" autocomplete="off" placeholder="Ej. @agorabela_oficial o el enlace del perfil" maxlength="200"></label>
+      <label class="campo"><span>TikTok</span>
+        <input name="tiktok" inputmode="url" autocomplete="off" placeholder="Ej. @agorabela o el enlace del perfil" maxlength="200">
+        <small>Puedes pegar el enlace o escribir solo el usuario. Si dejas una red en blanco, no aparece en el catálogo.</small></label>
 
       <div class="grupo">Categorías</div>
       <div class="cats" id="cats"></div>
@@ -294,9 +301,9 @@
 
 <div class="aviso" id="aviso" role="status"></div>
 
-<script src="config.js"></script>
-<script src="productos.js"></script>
-<script src="datos.js"></script>
+<script src="config.js?v=2"></script>
+<script src="productos.js?v=2"></script>
+<script src="datos.js?v=2"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -533,6 +540,7 @@
   let cats = [];
   function pintarAjustes() {
     FA.mensaje.value = ajustes.mensaje || ""; FA.envios.value = ajustes.envios || ""; FA.whatsapp.value = ajustes.whatsapp || "";
+    FA.instagram.value = ajustes.instagram || ""; FA.tiktok.value = ajustes.tiktok || "";
     cats = [...(ajustes.categorias || [])]; pintarCats();
   }
   function pintarCats() {
@@ -553,9 +561,18 @@
     e.preventDefault();
     const wa = FA.whatsapp.value.replace(/\D/g, "");
     if (wa && (wa.length < 10 || wa.length > 15)) { aviso("Revisa el número de WhatsApp: con código de país, ej. 584121234567", true); return; }
-    const a = { mensaje: FA.mensaje.value.trim(), envios: FA.envios.value.trim(), whatsapp: wa, categorias: cats };
+    const red = (v, base) => {
+      v = v.trim(); if (!v) return "";
+      if (/^https?:\/\//i.test(v)) return v;
+      if (/^(www\.)?(instagram|tiktok)\.com\//i.test(v)) return "https://" + v;
+      const u = v.replace(/^@/, "").replace(/\s+/g, "");
+      return u ? base(u) : "";
+    };
+    const ig = red(FA.instagram.value, u => `https://www.instagram.com/${u}/`);
+    const tt = red(FA.tiktok.value, u => `https://www.tiktok.com/@${u}`);
+    const a = { mensaje: FA.mensaje.value.trim(), envios: FA.envios.value.trim(), whatsapp: wa, instagram: ig, tiktok: tt, categorias: cats };
     const b = FA.querySelector("[type=submit]"); b.disabled = true;
-    try { await AB.guardarAjustes(a); ajustes = a; FA.whatsapp.value = wa; aviso("Ajustes guardados"); }
+    try { await AB.guardarAjustes(a); ajustes = a; FA.whatsapp.value = wa; FA.instagram.value = ig; FA.tiktok.value = tt; aviso("Ajustes guardados"); }
     catch (err) { aviso("No se guardó: " + err.message, true); }
     finally { b.disabled = false; }
   });

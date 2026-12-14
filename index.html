@@ -161,6 +161,11 @@
   footer{background:var(--oliva);color:var(--papel);margin-top:10px;padding:30px 0 calc(28px + env(safe-area-inset-bottom));text-align:center;font-size:13px;line-height:1.6;transition:padding .35s}
   footer p{opacity:.85}
   footer img{width:96px;margin:0 auto 14px}
+  .redes{display:flex;justify-content:center;gap:12px;margin:0 0 16px}
+  .redes:empty{display:none}
+  .redes a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(244,239,230,.4);color:var(--papel);transition:background .2s,color .2s}
+  .redes a:hover,.redes a:active{background:var(--papel);color:var(--oliva)}
+  .redes svg{width:20px;height:20px}
   body.con-carrito footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
   /* ---------- Barra flotante del carrito ---------- */
@@ -384,6 +389,7 @@
 <footer>
   <div class="wrap">
     <img src="assets/sello-crema.png" alt="">
+    <nav class="redes" id="redes" aria-label="Redes sociales"></nav>
     <p id="envios"></p>
     <p>Precios en dólares. Arma tu carrito y envíanos tu pedido.</p>
   </div>
@@ -419,9 +425,9 @@
 
 <div class="aviso" id="aviso"></div>
 
-<script src="config.js"></script>
-<script src="productos.js"></script>
-<script src="datos.js"></script>
+<script src="config.js?v=2"></script>
+<script src="productos.js?v=2"></script>
+<script src="datos.js?v=2"></script>
 <script>
 (async () => {
   let D;
@@ -441,6 +447,24 @@
 
   $("#mensaje").textContent = D.tienda.mensaje;
   $("#envios").textContent = D.tienda.envios ? D.tienda.envios.replace(/\.?$/, ".") : "";
+
+  /* ---------- redes sociales (solo las que tienen enlace) ---------- */
+  {
+    const I = {
+      instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+      tiktok: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 2h-3.3v13.3a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.3 6.3 0 1 0 5.3 6.2V8.6a7.9 7.9 0 0 0 4.4 1.4V6.7a4.6 4.6 0 0 1-4.4-4.7Z"/></svg>',
+      whatsapp: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.15-1.35A9.9 9.9 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.05.8.82-2.98-.2-.31a8.2 8.2 0 1 1 6.9 3.82Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.16.25-.63.8-.78.96-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.42-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.74 2.74 0 0 0-.86 2.04 4.77 4.77 0 0 0 1 2.53c.12.16 1.7 2.6 4.12 3.64 1.53.66 2.13.72 2.9.6.46-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/></svg>'
+    };
+    const seguro = u => /^https:\/\//i.test(u) ? u : "";
+    const wa = String(D.tienda.whatsapp || "").replace(/\D/g, "");
+    const enlaces = [
+      ["instagram", "Instagram", seguro(D.tienda.instagram || "")],
+      ["tiktok", "TikTok", seguro(D.tienda.tiktok || "")],
+      ["whatsapp", "WhatsApp", wa ? `https://wa.me/${wa}` : ""]
+    ].filter(r => r[2]);
+    $("#redes").innerHTML = enlaces.map(([k, t, u]) =>
+      `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="AgoraBela en ${t}" title="${t}">${I[k]}</a>`).join("");
+  }
 
   /* ---------- estado ---------- */
   const FILTROS = [

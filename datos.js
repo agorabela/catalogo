@@ -34,6 +34,7 @@ window.AB = (() => {
   });
   const deAjustesPg = a => ({
     mensaje: a?.mensaje || "", envios: a?.envios || "", whatsapp: a?.whatsapp || "",
+    instagram: a?.instagram || "", tiktok: a?.tiktok || "",
     categorias: a?.categorias || []
   });
   const falla = (error) => { if (error) throw new Error(error.message || String(error)); };
@@ -47,7 +48,7 @@ window.AB = (() => {
       d = {
         ajustes: {
           mensaje: BASE.tienda.mensaje || "", envios: BASE.tienda.envios || "",
-          whatsapp: "", categorias: [...(BASE.CATEGORIAS || [])]
+          whatsapp: "", instagram: "", tiktok: "", categorias: [...(BASE.CATEGORIAS || [])]
         },
         productos: (BASE.productos || []).map((p, i) => ({ visible: true, ...p, creado: new Date(Date.now() - i * 60000).toISOString() }))
       };
@@ -86,7 +87,7 @@ window.AB = (() => {
       if (!remoto) {
         const d = demo();
         return {
-          tienda: { ...TIENDA_FIJA, mensaje: d.ajustes.mensaje, envios: d.ajustes.envios, whatsapp: d.ajustes.whatsapp },
+          tienda: { ...TIENDA_FIJA, mensaje: d.ajustes.mensaje, envios: d.ajustes.envios, whatsapp: d.ajustes.whatsapp, instagram: d.ajustes.instagram || "", tiktok: d.ajustes.tiktok || "" },
           CATEGORIAS: d.ajustes.categorias,
           productos: d.productos.filter(p => p.visible !== false).sort((a, b) => String(b.creado).localeCompare(String(a.creado)))
         };
@@ -99,7 +100,7 @@ window.AB = (() => {
       falla(a.error); falla(p.error);
       const aj = deAjustesPg(a.data);
       return {
-        tienda: { ...TIENDA_FIJA, mensaje: aj.mensaje, envios: aj.envios, whatsapp: aj.whatsapp },
+        tienda: { ...TIENDA_FIJA, mensaje: aj.mensaje, envios: aj.envios, whatsapp: aj.whatsapp, instagram: aj.instagram, tiktok: aj.tiktok },
         CATEGORIAS: aj.categorias,
         productos: p.data.map(dePg)
       };
@@ -180,7 +181,8 @@ window.AB = (() => {
       if (!remoto) { const d = demo(); d.ajustes = { ...a }; guardarDemo(d); return; }
       const s = await cliente();
       const { error } = await s.from("ajustes").update({
-        mensaje: a.mensaje, envios: a.envios, whatsapp: a.whatsapp, categorias: a.categorias
+        mensaje: a.mensaje, envios: a.envios, whatsapp: a.whatsapp,
+        instagram: a.instagram || null, tiktok: a.tiktok || null, categorias: a.categorias
       }).eq("id", 1);
       falla(error);
     },
