@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AgoraBela · Catálogo de cosméticos capilares</title>
+<meta name="description" content="Catálogo de AgoraBela: cosméticos capilares con origen de fábrica y envíos a nivel nacional.">
+<meta name="theme-color" content="#5F5E38">
+<!-- Vista previa al compartir el enlace por WhatsApp -->
+<meta property="og:title" content="AgoraBela · Catálogo">
+<meta property="og:description" content="Cosméticos capilares con origen de fábrica. Mira los productos y arma tu pedido.">
+<meta property="og:image" content="https://joshualms3130.github.io/agorabela/assets/sello-oliva.png">
+<link rel="icon" href="assets/hoja-oliva.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --papel:#F4EFE6;        /* fondo beige tipo papel */
+    --papel-2:#EDE6D9;      /* zonas un poco más oscuras */
+    --oliva:#5F5E38;        /* color de la marca */
+    --oliva-2:#6F6E43;
+    --oliva-suave:#E3E0CC;
+    --tinta:#2F2E22;        /* texto principal */
+    --tinta-2:#6B6956;      /* texto secundario */
+    --linea:#DDD5C5;
+    --agotado:#9A9483;
+    --radio:14px;
+    --sombra:0 10px 30px -12px rgba(60,55,30,.28);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Jost",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--papel);
+    color:var(--tinta);
+    min-height:100dvh;
+    /* grano sutil de papel */
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .37 0 0 0 0 .35 0 0 0 0 .22 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  img{display:block;max-width:100%}
+  .wrap{max-width:560px;margin:0 auto;padding:0 18px}
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:var(--oliva);
+    box-shadow:0 1px 0 rgba(0,0,0,.04);transition:box-shadow .2s;
+  }
+  header.con-linea{box-shadow:0 6px 18px -10px rgba(40,38,20,.45)}
+  .barra{display:flex;align-items:center;justify-content:center;height:64px;position:relative}
+  .barra img{height:40px;width:auto}
+  /* Logo animado (se arma con JS; si algo falla queda el logo fijo) */
+  .logo{position:relative;height:40px;aspect-ratio:900/260}
+  .logo .logo-fijo{height:100%;width:100%}
+  .logo-anim{position:absolute;inset:0;display:none}
+  .logo.animando .logo-anim{display:block}
+  .logo.animando .logo-fijo{visibility:hidden}
+  .logo-anim img{position:absolute;inset:0;width:100%;height:100%;
+    animation:logo-sube .6s cubic-bezier(.33,.33,.15,1) both,logo-aparece .25s cubic-bezier(.33,.33,.15,1) both;
+    animation-delay:var(--d),var(--d)}
+  .logo-anim img.lema{animation-duration:.7s,.45s;--sube:10%}
+  .logo-anim canvas{position:absolute}
+  @keyframes logo-sube{from{transform:translateY(var(--sube,29%))}}
+  @keyframes logo-aparece{from{opacity:0}}
+  .btn-carrito{
+    position:absolute;right:0;top:50%;transform:translateY(-50%);
+    width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  }
+  .btn-carrito svg{width:24px;height:24px}
+  .contador{
+    position:absolute;top:4px;right:2px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;
+    background:var(--papel);color:var(--oliva);font-size:11px;font-weight:600;display:grid;place-items:center;
+    transform:scale(0);transition:transform .2s cubic-bezier(.3,1.6,.5,1);
+  }
+  .contador.si{transform:scale(1)}
+
+  /* ---------- Presentación ---------- */
+  .intro{text-align:center;padding:26px 0 18px}
+  .intro h1{font-weight:400;font-size:25px;line-height:1.2;letter-spacing:-.01em;color:var(--tinta)}
+  .intro h1 em{font-style:normal;color:var(--oliva)}
+  .intro p{margin-top:8px;color:var(--tinta-2);font-size:15px;line-height:1.5;font-weight:300}
+  .sellos{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .sellos span{
+    font-size:12px;letter-spacing:.04em;color:var(--oliva);
+    border:1px solid var(--oliva-suave);background:rgba(255,255,255,.35);
+    padding:6px 11px;border-radius:999px;display:inline-flex;align-items:center;gap:6px
+  }
+  .sellos svg{width:14px;height:14px}
+
+  /* ---------- Buscador y filtros ---------- */
+  .herramientas{position:sticky;top:64px;z-index:15;background:linear-gradient(var(--papel) 80%,rgba(244,239,230,0));margin:0 -18px;padding:6px 18px 12px}
+  .buscador{position:relative}
+  .buscador svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--tinta-2)}
+  .buscador input{
+    width:100%;height:48px;border-radius:999px;border:1px solid var(--linea);
+    background:rgba(255,255,255,.6);padding:0 44px 0 44px;font:inherit;font-size:16px;color:var(--tinta);outline:none;
+    transition:border-color .2s, background .2s;
+  }
+  .buscador input::placeholder{color:#A39E8A}
+  .buscador input:focus{border-color:var(--oliva-2);background:#fff}
+  .limpiar{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;display:none;place-items:center;color:var(--tinta-2)}
+  .limpiar.si{display:grid}
+  .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -18px 0;padding:0 18px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;height:36px;padding:0 15px;border-radius:999px;font-size:14px;white-space:nowrap;
+    border:1px solid var(--linea);color:var(--tinta-2);background:transparent;transition:all .18s
+  }
+  .chip[aria-pressed="true"]{background:var(--oliva);border-color:var(--oliva);color:var(--papel)}
+  .chips.cat .chip{height:32px;font-size:13px;padding:0 13px}
+  .chips.cat .chip[aria-pressed="true"]{background:var(--oliva-suave);border-color:var(--oliva-suave);color:var(--oliva)}
+
+  .resumen{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 12px;color:var(--tinta-2);font-size:13px}
+
+  /* ---------- Productos ---------- */
+  .grilla{display:grid;grid-template-columns:1fr 1fr;gap:22px 14px;padding-bottom:30px}
+  .ficha{display:flex;flex-direction:column;text-align:left}
+  .grilla.anima .ficha{animation:entra .45s both}
+  @keyframes entra{from{transform:translateY(12px)}}
+  .foto{
+    position:relative;aspect-ratio:4/5;border-radius:var(--radio);overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 20%, #FBF8F2 0%, var(--papel-2) 100%);
+  }
+  .foto img.prod{width:100%;height:100%;object-fit:cover}
+  .foto .ilus{position:absolute;inset:0;display:grid;place-items:center}
+  .foto .ilus img{width:34%;opacity:.22}
+  .etq{
+    position:absolute;top:10px;left:10px;font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;
+    padding:4px 9px;border-radius:999px;background:var(--papel);color:var(--oliva)
+  }
+  .etq.top{background:var(--oliva);color:var(--papel)}
+  .ficha.agotada .foto{filter:grayscale(.6)}
+  .ficha.agotada .foto::after{content:"";position:absolute;inset:0;background:rgba(244,239,230,.45)}
+  .etq.no{background:var(--tinta);color:var(--papel);z-index:1}
+  .info{padding:10px 2px 0;flex:1;display:flex;flex-direction:column}
+  .cat-txt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-2)}
+  .nombre{font-size:15px;font-weight:500;line-height:1.25;margin-top:3px}
+  .desc{font-size:13px;line-height:1.4;color:var(--tinta-2);font-weight:300;margin-top:4px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pie{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px;gap:6px}
+  .precio{font-size:17px;font-weight:500;color:var(--oliva)}
+  .agregar{
+    width:38px;height:38px;border-radius:50%;background:var(--oliva);color:var(--papel);display:grid;place-items:center;
+    transition:transform .15s, background .2s;flex:none
+  }
+  .agregar:active{transform:scale(.9)}
+  .agregar svg{width:18px;height:18px}
+  .agregar.listo{background:var(--oliva-2)}
+  .agregar:disabled{background:var(--linea);color:var(--agotado);cursor:not-allowed}
+  .esqueleto{aspect-ratio:4/6.2;border-radius:var(--radio);background:linear-gradient(100deg,var(--papel-2) 40%,#F7F3EC 50%,var(--papel-2) 60%) 0 0/200% 100%;animation:brillo 1.2s linear infinite}
+  @keyframes brillo{to{background-position:-200% 0}}
+  .vacio{grid-column:1/-1;text-align:center;padding:50px 10px;color:var(--tinta-2)}
+  .vacio img{width:44px;margin:0 auto 12px;opacity:.35}
+
+  /* ---------- Pie de página ---------- */
+  footer{border-top:1px solid var(--linea);padding:30px 0 120px;text-align:center;color:var(--tinta-2);font-size:13px;line-height:1.6}
+  footer img{width:96px;margin:0 auto 14px;opacity:.9}
+
+  /* ---------- Barra flotante del carrito ---------- */
+  .flotante{
+    position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;
+    width:min(524px,calc(100% - 28px));transform:translate(-50%,140%);transition:transform .35s cubic-bezier(.2,.9,.3,1);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--oliva);color:var(--papel);border-radius:999px;padding:8px 8px 8px 20px;box-shadow:var(--sombra)
+  }
+  .flotante.si{transform:translate(-50%,0)}
+  .flotante small{display:block;font-size:12px;opacity:.8}
+  .flotante strong{font-weight:500;font-size:16px}
+  .flotante span.ir{background:var(--papel);color:var(--oliva);border-radius:999px;padding:11px 18px;font-size:14px;font-weight:500}
+
+  /* ---------- Hojas (detalle y carrito) ---------- */
+  .velo{position:fixed;inset:0;background:rgba(40,38,25,.38);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+  .velo.si{opacity:1;pointer-events:auto}
+  .hoja{
+    position:fixed;left:50%;bottom:0;z-index:50;width:min(560px,100%);max-height:92dvh;
+    transform:translate(-50%,105%);transition:transform .38s cubic-bezier(.2,.9,.3,1);
+    background:var(--papel);border-radius:22px 22px 0 0;display:flex;flex-direction:column;
+    padding-bottom:env(safe-area-inset-bottom)
+  }
+  .hoja.si{transform:translate(-50%,0)}
+  .asa{width:40px;height:4px;border-radius:2px;background:var(--linea);margin:10px auto 0;flex:none}
+  .hoja-cab{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 8px;flex:none}
+  .hoja-cab h2{font-weight:500;font-size:19px}
+  .cerrar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--papel-2)}
+  .cerrar svg{width:18px;height:18px}
+  .hoja-cuerpo{overflow-y:auto;padding:4px 18px 18px;overscroll-behavior:contain}
+
+  /* detalle */
+  .det-foto{aspect-ratio:1/1;max-height:42dvh;width:100%;margin-bottom:16px}
+  .det-foto .ilus img{width:22%}
+  .det-nombre{font-size:22px;font-weight:500;line-height:1.2;margin-top:4px}
+  .det-precio{font-size:22px;color:var(--oliva);font-weight:500;margin-top:6px}
+  .det-desc{color:var(--tinta-2);font-weight:300;line-height:1.55;margin-top:10px;font-size:15px}
+  .estado{display:inline-flex;align-items:center;gap:6px;font-size:13px;margin-top:10px;color:var(--oliva)}
+  .estado::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+  .estado.no{color:var(--agotado)}
+  details{border-top:1px solid var(--linea);padding:14px 0}
+  details:last-of-type{border-bottom:1px solid var(--linea)}
+  summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:500;cursor:pointer}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:22px;font-weight:300;color:var(--oliva);transition:transform .2s}
+  details[open] summary::after{transform:rotate(45deg)}
+  details p{color:var(--tinta-2);font-weight:300;line-height:1.55;margin-top:8px;font-size:15px}
+  .video{margin-top:10px;border-radius:12px;overflow:hidden;background:var(--papel-2);aspect-ratio:9/16;max-height:60dvh}
+  .video video,.video iframe{width:100%;height:100%;border:0}
+  .hoja-acc{display:flex;gap:10px;padding:12px 18px 16px;border-top:1px solid var(--linea);flex:none;align-items:center}
+  .cantidad{display:flex;align-items:center;border:1px solid var(--linea);border-radius:999px;height:50px;flex:none}
+  .cantidad button{width:44px;height:100%;font-size:20px;color:var(--oliva)}
+  .cantidad span{min-width:22px;text-align:center;font-weight:500}
+  .btn{
+    flex:1;height:50px;border-radius:999px;background:var(--oliva);color:var(--papel);font-weight:500;font-size:16px;
+    display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s, opacity .2s
+  }
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{background:var(--linea);color:var(--agotado)}
+  .btn.sec{background:transparent;border:1px solid var(--oliva);color:var(--oliva)}
+
+  /* carrito */
+  .linea-c{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linea)}
+  .linea-c .foto{aspect-ratio:1/1;border-radius:10px}
+  .linea-c .foto .ilus img{width:40%}
+  .linea-c h3{font-size:14px;font-weight:500;line-height:1.3}
+  .linea-c .pu{font-size:13px;color:var(--tinta-2);margin-top:2px}
+  .linea-c .cantidad{height:36px;margin-top:8px;display:inline-flex}
+  .linea-c .cantidad button{width:34px;font-size:17px}
+  .linea-c .sub{font-weight:500;color:var(--oliva);text-align:right}
+  .quitar{display:block;margin:6px 0 0 auto;font-size:12px;color:var(--tinta-2);text-decoration:underline}
+  .totales{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 6px}
+  .totales strong{font-size:22px;color:var(--oliva);font-weight:500}
+  .nota{background:var(--papel-2);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;color:var(--tinta-2);margin-top:10px;display:flex;gap:10px}
+  .nota svg{flex:none;width:18px;height:18px;color:var(--oliva);margin-top:1px}
+  .btn.wa svg{width:20px;height:20px}
+  .volver{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:var(--oliva);padding:6px 0 10px}
+  .volver svg{width:16px;height:16px}
+  .res-pedido{background:var(--papel-2);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;color:var(--tinta-2)}
+  .res-pedido b{color:var(--tinta);font-weight:500}
+  .res-pedido .tot{display:flex;justify-content:space-between;margin-top:6px;padding-top:8px;border-top:1px solid var(--linea);color:var(--tinta)}
+  .res-pedido .tot strong{color:var(--oliva);font-weight:500}
+  .campo{display:block;margin-top:14px}
+  .campo span{display:block;font-size:13px;color:var(--tinta-2);margin-bottom:6px}
+  .campo span i{font-style:normal;opacity:.75}
+  .campo input,.campo textarea{
+    width:100%;font:inherit;font-size:16px;color:var(--tinta);background:#fff;border:1px solid var(--linea);
+    border-radius:12px;padding:12px 14px;outline:none;transition:border-color .15s, box-shadow .15s
+  }
+  .campo textarea{min-height:76px;resize:vertical}
+  .campo input:focus,.campo textarea:focus{border-color:var(--oliva);box-shadow:0 0 0 3px var(--oliva-suave)}
+  .campo.error input{border-color:#B4533C}
+  .campo .msj-error{display:none;color:#B4533C;font-size:12px;margin-top:5px}
+  .campo.error .msj-error{display:block}
+  .carrito-vacio{text-align:center;padding:40px 0 30px;color:var(--tinta-2)}
+  .carrito-vacio img{width:54px;margin:0 auto 14px;opacity:.35}
+
+  /* aviso */
+  .aviso{
+    position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:60;transform:translate(-50%,12px);opacity:0;
+    background:var(--tinta);color:var(--papel);padding:10px 16px;border-radius:999px;font-size:14px;pointer-events:none;
+    transition:all .25s;white-space:nowrap
+  }
+  .aviso.si{opacity:1;transform:translate(-50%,0)}
+
+  @media (min-width:600px){ .grilla{grid-template-columns:1fr 1fr 1fr} }
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+
+<header id="cab">
+  <div class="wrap barra">
+    <div class="logo" id="logo">
+      <img class="logo-fijo" src="assets/logo-blanco.png" alt="AgoraBela · Cosméticos capilares">
+    </div>
+    <button class="btn-carrito" id="abrirCarrito" aria-label="Ver carrito">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>
+      <span class="contador" id="contador">0</span>
+    </button>
+  </div>
+</header>
+<script>
+/* Logo animado del header: letras que suben (entra rápido, asienta suave) y la «r» (la plantica)
+   que se dibuja de abajo hacia arriba con su mapa de recorrido. Se repite cada vez que se abre el enlace. */
+(() => {
+  const caja = document.getElementById("logo");
+  if (!caja || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const R = "assets/logo-anim/";
+  const T0 = 0.12;                      // pequeña pausa antes de empezar (s)
+  const letras = [["A",.00],["g",.06],["o",.12],["a1",.24],["B",.30],["e",.36],["l",.42],["a2",.48]];
+  const DIBUJO = {inicio:.40, dur:1.5}; // la plantica
+  const LEMA = 1.75;                    // «COSMÉTICOS CAPILARES»
+  const RBOX = {x:329, y:73, w:104, h:127, W:900, H:260};
+
+  // curva bezier (igual que en After Effects: sale lineal y llega suave)
+  const bezier = (x1,y1,x2,y2) => t => {
+    let u = t; for (let i=0;i<8;i++){ const x = 3*x1*u*(1-u)**2 + 3*x2*u*u*(1-u) + u**3 - t;
+      const dx = 3*x1*(1-u)**2 + 6*(x2-x1)*u*(1-u) + 3*(1-x2)*u*u; if (Math.abs(dx)<1e-6) break; u -= x/dx; u=Math.min(1,Math.max(0,u)); }
+    return 3*y1*u*(1-u)**2 + 3*y2*u*u*(1-u) + u**3;
+  };
+  const curvaR = bezier(.33,.33,.30,1);
+
+  const carga = src => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = R + src; });
+  const tiempo = new Promise((_, mal) => setTimeout(() => mal("lento"), 2500)); // si tarda, se queda el logo fijo
+
+  Promise.race([Promise.all([...letras.map(l => carga(l[0]+".png")), carga("tagline.png"), carga("r.png"), carga("r-mapa.png")]), tiempo])
+  .then(imgs => {
+    const rImg = imgs[imgs.length-2], mapa = imgs[imgs.length-1];
+    const anim = document.createElement("div"); anim.className = "logo-anim"; anim.setAttribute("aria-hidden","true");
+    letras.forEach(([n,d], i) => { const im = imgs[i]; im.alt = ""; im.style.setProperty("--d", (T0+d)+"s"); anim.append(im); });
+    const lema = imgs[letras.length]; lema.alt = ""; lema.className = "lema"; lema.style.setProperty("--d", (T0+LEMA)+"s"); anim.append(lema);
+
+    // la plantica en un canvas
+    const cv = document.createElement("canvas"); cv.width = RBOX.w; cv.height = RBOX.h;
+    Object.assign(cv.style, {left:RBOX.x/RBOX.W*100+"%", top:RBOX.y/RBOX.H*100+"%", width:RBOX.w/RBOX.W*100+"%", height:RBOX.h/RBOX.H*100+"%"});
+    anim.append(cv);
+    const cx = cv.getContext("2d");
+    let base, orden, salida;
+    try {
+      const tmp = document.createElement("canvas"); tmp.width = RBOX.w; tmp.height = RBOX.h; const tx = tmp.getContext("2d", {willReadFrequently:true});
+      tx.drawImage(rImg,0,0); base = tx.getImageData(0,0,RBOX.w,RBOX.h);
+      tx.clearRect(0,0,RBOX.w,RBOX.h); tx.drawImage(mapa,0,0); orden = tx.getImageData(0,0,RBOX.w,RBOX.h).data;
+      salida = cx.createImageData(RBOX.w, RBOX.h);
+    } catch (e) { base = null; } // (abierto como archivo local: se muestra la r sin dibujo)
+
+    const pinta = p => {
+      if (!base) { cx.clearRect(0,0,RBOX.w,RBOX.h); cx.globalAlpha = p; cx.drawImage(rImg,0,0); return; }
+      const b = base.data, o = salida.data;
+      for (let k = 0; k < b.length; k += 4) {
+        const v = Math.min(1, Math.max(0, (p - orden[k]/255) / .03 + .5));
+        o[k]=255; o[k+1]=255; o[k+2]=255; o[k+3] = b[k+3]*v;
+      }
+      cx.putImageData(salida,0,0);
+    };
+    pinta(0);
+    caja.append(anim); caja.classList.add("animando");
+
+    const t0 = performance.now();
+    const paso = ahora => {
+      const s = (ahora - t0)/1000 - T0 - DIBUJO.inicio;
+      const x = Math.min(1, Math.max(0, s / DIBUJO.dur));
+      pinta(x <= 0 ? 0 : curvaR(x));
+      if (x < 1) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  })
+  .catch(() => {}); // cualquier problema: se queda el logo fijo
+})();
+</script>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Tu cabello, <em>en buenas manos</em></h1>
+    <p id="mensaje"></p>
+    <div class="sellos">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Origen de fábrica</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>Envíos nacionales</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>Te asesoramos</span>
+    </div>
+  </section>
+
+  <div class="herramientas">
+    <label class="buscador">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="buscar" type="search" placeholder="Buscar champú, mascarilla, aceite…" autocomplete="off" enterkeyhint="search" aria-label="Buscar productos">
+      <button class="limpiar" id="limpiar" aria-label="Borrar búsqueda" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </label>
+    <div class="chips" id="filtros" role="group" aria-label="Filtros"></div>
+    <div class="chips cat" id="categorias" role="group" aria-label="Categorías"></div>
+  </div>
+
+  <div class="resumen"><span id="conteo"></span></div>
+  <section class="grilla" id="grilla" aria-live="polite">
+    <div class="esqueleto"></div><div class="esqueleto"></div><div class="esqueleto"></div><div class="esqueleto"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="assets/sello-oliva.png" alt="">
+    <p id="envios"></p>
+    <p>Precios en dólares. Arma tu carrito y envíanos tu pedido.</p>
+  </div>
+</footer>
+
+<!-- barra flotante -->
+<button class="flotante" id="flotante" aria-label="Ver carrito">
+  <div><small id="flotCant"></small><strong id="flotTotal"></strong></div>
+  <span class="ir">Ver carrito</span>
+</button>
+
+<div class="velo" id="velo"></div>
+
+<!-- hoja: detalle de producto -->
+<section class="hoja" id="hojaDetalle" role="dialog" aria-modal="true" aria-label="Detalle del producto">
+  <div class="asa"></div>
+  <div class="hoja-cab"><span></span>
+    <button class="cerrar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="hoja-cuerpo" id="detCuerpo"></div>
+  <div class="hoja-acc" id="detAcc"></div>
+</section>
+
+<!-- hoja: carrito -->
+<section class="hoja" id="hojaCarrito" role="dialog" aria-modal="true" aria-label="Tu carrito">
+  <div class="asa"></div>
+  <div class="hoja-cab"><h2>Tu carrito</h2>
+    <button class="cerrar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="hoja-cuerpo" id="carCuerpo"></div>
+  <div class="hoja-acc" id="carAcc"></div>
+</section>
+
+<div class="aviso" id="aviso"></div>
+
+<script src="config.js"></script>
+<script src="productos.js"></script>
+<script src="datos.js"></script>
+<script>
+(async () => {
+  let D;
+  try { D = await AB.cargar(); }
+  catch (e) {
+    console.error(e);
+    document.querySelector("#grilla").innerHTML = `<div class="vacio"><img src="assets/hoja-oliva.png" alt="">No pudimos cargar el catálogo.<br>Revisa tu conexión e inténtalo de nuevo.<br><br><button class="chip" onclick="location.reload()" aria-pressed="true">Reintentar</button></div>`;
+    document.querySelector("#conteo").textContent = "";
+    return;
+  }
+  const $ = s => document.querySelector(s);
+  const M = D.tienda.moneda;
+  const dinero = n => M + n.toFixed(2);
+  const HOJA = "assets/hoja-oliva.png";
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+  $("#mensaje").textContent = D.tienda.mensaje;
+  $("#envios").textContent = D.tienda.envios ? D.tienda.envios.replace(/\.?$/, ".") : "";
+
+  /* ---------- estado ---------- */
+  const FILTROS = [
+    {id:"todos", txt:"Todos"},
+    {id:"nuevos", txt:"Nuevos"},
+    {id:"vendidos", txt:"Más vendidos"},
+    {id:"disponibles", txt:"Disponibles"},
+    {id:"precio", txt:"Menor precio"}
+  ];
+  let filtro = "todos", categoria = "", texto = "";
+  let carrito = {};
+  try { carrito = JSON.parse(localStorage.getItem("agorabela-carrito") || "{}"); } catch(e) {}
+  const porId = id => D.productos.find(p => p.id === id);
+  // quitar del carrito productos que ya no existen o se agotaron
+  for (const id in carrito) { const p = porId(id); if (!p || !p.disponible) delete carrito[id]; }
+
+  const top3 = D.productos.filter(p => p.disponible && p.vendidos > 0).sort((a,b) => b.vendidos - a.vendidos).slice(0,3).map(p => p.id);
+  // solo las categorías que tienen productos
+  const CATS = D.CATEGORIAS.filter(c => D.productos.some(p => p.categoria === c));
+
+  /* ---------- chips ---------- */
+  function chips(cont, lista, activo, alElegir) {
+    cont.innerHTML = lista.map(c => `<button class="chip" data-v="${esc(c.id)}" aria-pressed="${c.id===activo}">${esc(c.txt)}</button>`).join("");
+    cont.onclick = e => { const b = e.target.closest(".chip"); if (b) alElegir(b.dataset.v); };
+  }
+  function pintarChips() {
+    chips($("#filtros"), FILTROS, filtro, v => { filtro = v; pintarChips(); pintar(); });
+    $("#categorias").hidden = CATS.length < 2;
+    chips($("#categorias"), [{id:"",txt:"Todas las categorías"}, ...CATS.map(c => ({id:c, txt:c}))], categoria,
+      v => { categoria = v; pintarChips(); pintar(); });
+  }
+
+  /* ---------- foto o ilustración ---------- */
+  const foto = (p, clase="") =>
+    `<div class="foto ${clase}">${p.foto
+      ? `<img class="prod" src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">`
+      : `<div class="ilus"><img src="${HOJA}" alt=""></div>`}`;
+
+  /* ---------- grilla ---------- */
+  function lista() {
+    const q = norm(texto.trim());
+    let r = D.productos.filter(p =>
+      (!categoria || p.categoria === categoria) &&
+      (!q || norm(p.nombre + " " + p.descripcion + " " + p.categoria + " " + (p.composicion||"")).includes(q)));
+    if (filtro === "nuevos") r = r.filter(p => p.nuevo);
+    if (filtro === "disponibles") r = r.filter(p => p.disponible);
+    if (filtro === "vendidos") r.sort((a,b) => b.vendidos - a.vendidos);
+    else if (filtro === "precio") r.sort((a,b) => a.precio - b.precio);
+    else r.sort((a,b) => (b.disponible - a.disponible)); // agotados al final
+    return r;
+  }
+
+  function pintar(anima = true) {
+    $("#grilla").classList.toggle("anima", anima);
+    const r = lista();
+    $("#conteo").textContent = r.length === 1 ? "1 producto" : `${r.length} productos`;
+    if (!r.length) {
+      $("#grilla").innerHTML = `<div class="vacio"><img src="${HOJA}" alt="">${!D.productos.length ? "Muy pronto verás aquí nuestros productos." : `No encontramos productos con esa búsqueda.<br>` + (filtro !== "todos" || categoria ? "Prueba con «Todos» o con otra categoría." : "Prueba con otra palabra.")}</div>`;
+      return;
+    }
+    $("#grilla").innerHTML = r.map((p, i) => {
+      let etq = "";
+      if (!p.disponible) etq = `<span class="etq no">Agotado</span>`;
+      else if (top3.includes(p.id)) etq = `<span class="etq top">Más vendido</span>`;
+      else if (p.nuevo) etq = `<span class="etq">Nuevo</span>`;
+      const en = carrito[p.id];
+      return `<article class="ficha ${p.disponible ? "" : "agotada"}" style="animation-delay:${Math.min(i,8)*40}ms">
+        <button data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}" style="text-align:left">
+          ${foto(p)}${etq}</div>
+        </button>
+        <div class="info">
+          <span class="cat-txt">${esc(p.categoria)}</span>
+          <h2 class="nombre"><button data-ver="${esc(p.id)}" style="text-align:left">${esc(p.nombre)}</button></h2>
+          <p class="desc">${esc(p.descripcion)}</p>
+          <div class="pie">
+            <span class="precio">${dinero(p.precio)}</span>
+            <button class="agregar ${en ? "listo" : ""}" data-add="${esc(p.id)}" ${p.disponible ? "" : "disabled"}
+              aria-label="${p.disponible ? "Agregar " + esc(p.nombre) + " al carrito" : "Agotado"}">
+              ${en ? `<span style="font-size:14px;font-weight:600">${en}</span>`
+                   : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`}
+            </button>
+          </div>
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  $("#grilla").addEventListener("click", e => {
+    const add = e.target.closest("[data-add]");
+    if (add) { agregar(add.dataset.add, 1); return; }
+    const ver = e.target.closest("[data-ver]");
+    if (ver) abrirDetalle(ver.dataset.ver);
+  });
+
+  /* ---------- buscador ---------- */
+  let t;
+  $("#buscar").addEventListener("input", e => {
+    texto = e.target.value;
+    $("#limpiar").classList.toggle("si", !!texto);
+    clearTimeout(t); t = setTimeout(pintar, 120);
+  });
+  $("#limpiar").addEventListener("click", () => { $("#buscar").value = ""; texto = ""; $("#limpiar").classList.remove("si"); pintar(); $("#buscar").focus(); });
+
+  /* ---------- carrito ---------- */
+  const guardar = () => localStorage.setItem("agorabela-carrito", JSON.stringify(carrito));
+  const totales = () => Object.entries(carrito).reduce((a,[id,c]) => {
+    const p = porId(id); if (p) { a.n += c; a.t += c * p.precio; } return a; }, {n:0, t:0});
+
+  function agregar(id, cant) {
+    const p = porId(id); if (!p || !p.disponible) return;
+    carrito[id] = (carrito[id] || 0) + cant;
+    guardar(); refrescar(); aviso(`Agregado: ${p.nombre}`);
+  }
+  function cambiar(id, d) {
+    carrito[id] = (carrito[id] || 0) + d;
+    if (carrito[id] <= 0) delete carrito[id];
+    guardar(); refrescar(); pintarCarrito();
+  }
+  function refrescar() {
+    const {n, t} = totales();
+    $("#contador").textContent = n;
+    $("#contador").classList.toggle("si", n > 0);
+    $("#flotCant").textContent = n === 1 ? "1 producto" : `${n} productos`;
+    $("#flotTotal").textContent = dinero(t);
+    $("#flotante").classList.toggle("si", n > 0 && !abierta);
+    pintar(false);
+  }
+
+  /* ---------- pedido por WhatsApp ---------- */
+  const WA = String(D.tienda.whatsapp || "").replace(/\D/g, "");
+  const ICONO_WA = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.15-1.35A9.9 9.9 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.05.8.82-2.98-.2-.31a8.2 8.2 0 1 1 6.9 3.82Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.16.25-.63.8-.78.96-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.42-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.74 2.74 0 0 0-.86 2.04 4.77 4.77 0 0 0 1 2.53c.12.16 1.7 2.6 4.12 3.64 1.53.66 2.13.72 2.9.6.46-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/></svg>`;
+  let paso = "lista";      // "lista" (productos) o "datos" (nombre y ciudad)
+  let cliente = {};
+  try { cliente = JSON.parse(localStorage.getItem("agorabela-cliente") || "{}"); } catch(e) {}
+
+  function textoPedido(c) {
+    const {n, t} = totales();
+    const codigo = "AB-" + Date.now().toString(36).slice(-4).toUpperCase();
+    const lineas = Object.entries(carrito).map(([id, q]) => {
+      const p = porId(id); return `• ${q} × ${p.nombre} — ${dinero(q * p.precio)}`; });
+    return [
+      `¡Hola, AgoraBela! Quiero hacer este pedido (${codigo}):`,
+      "",
+      ...lineas,
+      "",
+      `*Total: ${dinero(t)}* (${n} ${n === 1 ? "producto" : "productos"})`,
+      "",
+      `Nombre: ${c.nombre}`,
+      ...(c.ciudad ? [`Ciudad / estado: ${c.ciudad}`] : []),
+      ...(c.nota ? [`Nota: ${c.nota}`] : []),
+      "",
+      "¿Me confirmas disponibilidad, envío y forma de pago? ¡Gracias!"
+    ].join("\n");
+  }
+
+  function pintarDatos() {
+    const {n, t} = totales();
+    $("#carCuerpo").innerHTML = `
+      <button class="volver" id="volverLista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Volver al carrito</button>
+      <div class="res-pedido"><b>Tu pedido</b><br>${Object.entries(carrito).map(([id,q]) => `${q} × ${esc(porId(id).nombre)}`).join("<br>")}
+        <div class="tot"><span>Total (${n} ${n === 1 ? "producto" : "productos"})</span><strong>${dinero(t)}</strong></div></div>
+      <label class="campo" id="campoNombre"><span>Tu nombre</span>
+        <input id="cNombre" autocomplete="name" maxlength="60" value="${esc(cliente.nombre || "")}" placeholder="Ej.: María Pérez">
+        <div class="msj-error">Escribe tu nombre para que sepamos de quién es el pedido.</div></label>
+      <label class="campo"><span>Ciudad o estado <i>(para calcular el envío)</i></span>
+        <input id="cCiudad" autocomplete="address-level2" maxlength="60" value="${esc(cliente.ciudad || "")}" placeholder="Ej.: Valencia, Carabobo"></label>
+      <label class="campo"><span>Nota <i>(opcional)</i></span>
+        <textarea id="cNota" maxlength="300" placeholder="Algo que debamos saber: tipo de cabello, agencia de envío, horario…"></textarea></label>
+      <div class="nota" style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+        <span>Se abrirá WhatsApp con tu pedido ya escrito. Solo tienes que tocar enviar. Ahí te confirmamos disponibilidad, envío y forma de pago.</span></div>`;
+    $("#carAcc").innerHTML = `<button class="btn wa" id="enviarWA">${ICONO_WA}Enviar por WhatsApp</button>`;
+  }
+
+  function enviarPedido() {
+    const c = {
+      nombre: $("#cNombre").value.trim().replace(/\s+/g, " "),
+      ciudad: $("#cCiudad").value.trim().replace(/\s+/g, " "),
+      nota: $("#cNota").value.trim()
+    };
+    if (!c.nombre) { $("#campoNombre").classList.add("error"); $("#cNombre").focus(); return; }
+    cliente = {nombre: c.nombre, ciudad: c.ciudad};
+    localStorage.setItem("agorabela-cliente", JSON.stringify(cliente));
+    const url = `https://wa.me/${WA}?text=${encodeURIComponent(textoPedido(c))}`;
+    const v = window.open(url, "_blank");
+    if (!v) location.href = url;
+    aviso("Abriendo WhatsApp…");
+  }
+
+  function pintarCarrito() {
+    const ids = Object.keys(carrito);
+    if (ids.length && paso === "datos") { pintarDatos(); return; }
+    paso = "lista";
+    if (!ids.length) {
+      $("#carCuerpo").innerHTML = `<div class="carrito-vacio"><img src="${HOJA}" alt="">Tu carrito está vacío.<br>Agrega productos con el botón +</div>`;
+      $("#carAcc").innerHTML = `<button class="btn" data-cerrar>Ver productos</button>`;
+      return;
+    }
+    const {n, t} = totales();
+    $("#carCuerpo").innerHTML = ids.map(id => { const p = porId(id), c = carrito[id]; return `
+      <div class="linea-c">
+        ${foto(p)}</div>
+        <div>
+          <h3>${esc(p.nombre)}</h3>
+          <div class="pu">${dinero(p.precio)} c/u</div>
+          <div class="cantidad">
+            <button data-menos="${esc(id)}" aria-label="Quitar uno">−</button><span>${c}</span><button data-mas="${esc(id)}" aria-label="Agregar uno">+</button>
+          </div>
+        </div>
+        <div><div class="sub">${dinero(c * p.precio)}</div><button class="quitar" data-quitar="${esc(id)}">Quitar</button></div>
+      </div>`; }).join("") + `
+      <div class="totales"><span>Total (${n} ${n === 1 ? "producto" : "productos"})</span><strong>${dinero(t)}</strong></div>
+      <div class="nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+        <span>${WA
+          ? "No pagas aquí: envías tu pedido por WhatsApp y te confirmamos disponibilidad, envío y forma de pago."
+          : "Toma una captura de tu carrito y envíanosla por WhatsApp. Te confirmamos disponibilidad, envío y forma de pago."}</span></div>`;
+    $("#carAcc").innerHTML = `<button class="btn sec" id="vaciar" style="flex:none;padding:0 18px">Vaciar</button>
+      ${WA ? `<button class="btn wa" id="irDatos">${ICONO_WA}Enviar pedido</button>`
+           : `<button class="btn" disabled>Pedido por WhatsApp · pronto</button>`}`;
+  }
+  $("#carCuerpo").addEventListener("input", e => { if (e.target.id === "cNombre") $("#campoNombre").classList.remove("error"); });
+  $("#carCuerpo").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "volverLista") { paso = "lista"; pintarCarrito(); return; }
+    if (b.dataset.mas) cambiar(b.dataset.mas, 1);
+    if (b.dataset.menos) cambiar(b.dataset.menos, -1);
+    if (b.dataset.quitar) cambiar(b.dataset.quitar, -Infinity);
+  });
+  $("#carAcc").addEventListener("click", e => {
+    if (e.target.closest("#vaciar") && confirm("¿Vaciar el carrito?")) { carrito = {}; guardar(); refrescar(); pintarCarrito(); }
+    if (e.target.closest("#irDatos")) { paso = "datos"; pintarCarrito(); $("#hojaCarrito .hoja-cuerpo").scrollTop = 0; }
+    if (e.target.closest("#enviarWA")) enviarPedido();
+  });
+
+  /* ---------- hojas ---------- */
+  let abierta = null;
+  function abrir(h) {
+    abierta = h; h.classList.add("si"); $("#velo").classList.add("si");
+    $("#flotante").classList.remove("si"); document.body.style.overflow = "hidden";
+    h.querySelector(".hoja-cuerpo").scrollTop = 0;
+  }
+  function cerrar() {
+    if (!abierta) return;
+    abierta.classList.remove("si"); $("#velo").classList.remove("si"); abierta = null;
+    document.body.style.overflow = ""; refrescar();
+  }
+  $("#velo").addEventListener("click", cerrar);
+  document.addEventListener("click", e => { if (e.target.closest("[data-cerrar]")) cerrar(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
+  $("#abrirCarrito").addEventListener("click", () => { paso = "lista"; pintarCarrito(); abrir($("#hojaCarrito")); });
+  $("#flotante").addEventListener("click", () => { paso = "lista"; pintarCarrito(); abrir($("#hojaCarrito")); });
+
+  // deslizar hacia abajo para cerrar
+  document.querySelectorAll(".hoja").forEach(h => {
+    let y0 = null, dy = 0;
+    h.addEventListener("touchstart", e => {
+      const cuerpo = h.querySelector(".hoja-cuerpo");
+      if (cuerpo.contains(e.target) && cuerpo.scrollTop > 0) return;
+      y0 = e.touches[0].clientY; dy = 0; h.style.transition = "none";
+    }, {passive:true});
+    h.addEventListener("touchmove", e => {
+      if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0);
+      h.style.transform = `translate(-50%,${dy}px)`;
+    }, {passive:true});
+    h.addEventListener("touchend", () => {
+      if (y0 === null) return; h.style.transition = ""; h.style.transform = "";
+      if (dy > 110) cerrar(); y0 = null;
+    });
+  });
+
+  /* ---------- detalle ---------- */
+  let cantDet = 1, idDet = null;
+  function videoHTML(url) {
+    if (!url) return "";
+    const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|watch\?v=|embed\/))([\w-]{11})/);
+    if (yt) return `<div class="video"><iframe src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen loading="lazy"></iframe></div>`;
+    return `<div class="video"><video src="${esc(url)}" controls playsinline preload="metadata"></video></div>`;
+  }
+  function abrirDetalle(id) {
+    const p = porId(id); if (!p) return;
+    idDet = id; cantDet = 1;
+    $("#detCuerpo").innerHTML = `
+      ${foto(p, "det-foto")}</div>
+      <span class="cat-txt">${esc(p.categoria)}</span>
+      <h2 class="det-nombre">${esc(p.nombre)}</h2>
+      <div class="det-precio">${dinero(p.precio)}</div>
+      <span class="estado ${p.disponible ? "" : "no"}">${p.disponible ? "Disponible" : "Agotado por ahora"}</span>
+      <p class="det-desc">${esc(p.descripcion)}</p>
+      <div style="margin-top:18px">
+        ${p.composicion ? `<details><summary>Composición</summary><p>${esc(p.composicion)}</p></details>` : ""}
+        ${p.modoDeUso || p.video ? `<details ${p.video ? "" : ""}><summary>Cómo se aplica</summary>${p.modoDeUso ? `<p>${esc(p.modoDeUso)}</p>` : ""}${videoHTML(p.video)}</details>` : ""}
+      </div>`;
+    pintarAccDet();
+    abrir($("#hojaDetalle"));
+  }
+  function pintarAccDet() {
+    const p = porId(idDet);
+    $("#detAcc").innerHTML = p.disponible
+      ? `<div class="cantidad"><button data-dmenos aria-label="Menos">−</button><span>${cantDet}</span><button data-dmas aria-label="Más">+</button></div>
+         <button class="btn" data-dadd>Agregar · ${dinero(p.precio * cantDet)}</button>`
+      : `<button class="btn" disabled>Agotado</button>`;
+  }
+  $("#detAcc").addEventListener("click", e => {
+    if (e.target.closest("[data-dmas]")) { cantDet++; pintarAccDet(); }
+    if (e.target.closest("[data-dmenos]")) { cantDet = Math.max(1, cantDet - 1); pintarAccDet(); }
+    if (e.target.closest("[data-dadd]")) { agregar(idDet, cantDet); cerrar(); }
+  });
+
+  /* ---------- aviso ---------- */
+  let ta;
+  function aviso(txt) {
+    const a = $("#aviso"); a.textContent = txt; a.classList.add("si");
+    clearTimeout(ta); ta = setTimeout(() => a.classList.remove("si"), 1600);
+  }
+
+  /* ---------- header con línea al bajar ---------- */
+  addEventListener("scroll", () => $("#cab").classList.toggle("con-linea", scrollY > 8), {passive:true});
+
+  pintarChips();
+  refrescar();
+  pintar(true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AgoraBela · Panel</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5F5E38">
+<link rel="icon" href="assets/hoja-oliva.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --papel:#F4EFE6; --papel-2:#EDE6D9; --blanco:#FBF9F4;
+    --oliva:#5F5E38; --oliva-2:#6F6E43; --oliva-suave:#E3E0CC;
+    --tinta:#2F2E22; --tinta-2:#6B6956; --linea:#DDD5C5; --agotado:#9A9483;
+    --rojo:#A2412E; --rojo-suave:#F3E1DA;
+    --sombra:0 10px 30px -12px rgba(60,55,30,.28);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Jost",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--papel);color:var(--tinta);min-height:100dvh;-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  input,textarea,select{font:inherit;color:inherit}
+  img{display:block;max-width:100%}
+  .wrap{max-width:620px;margin:0 auto;padding:0 16px}
+  [hidden]{display:none!important}
+
+  /* ---------- ingreso ---------- */
+  .ingreso{min-height:100dvh;display:grid;place-items:center;padding:24px}
+  .ingreso form{width:min(380px,100%);text-align:center}
+  .ingreso img{width:120px;margin:0 auto 18px}
+  .ingreso h1{font-weight:400;font-size:22px;margin-bottom:4px}
+  .ingreso p{color:var(--tinta-2);font-size:14px;margin-bottom:22px}
+  .campo{display:block;text-align:left;margin-bottom:14px}
+  .campo > span{display:block;font-size:13px;color:var(--tinta-2);margin-bottom:6px}
+  .campo small{display:block;font-size:12px;color:var(--tinta-2);margin-top:5px}
+  .campo input,.campo textarea,.campo select{
+    width:100%;border:1px solid var(--linea);background:var(--blanco);border-radius:12px;padding:12px 14px;font-size:16px;outline:none;transition:border-color .2s
+  }
+  .campo textarea{resize:vertical;min-height:84px;line-height:1.45}
+  .campo input:focus,.campo textarea:focus,.campo select:focus{border-color:var(--oliva-2)}
+  .error{background:var(--rojo-suave);color:var(--rojo);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px;text-align:left}
+
+  .btn{height:50px;border-radius:999px;background:var(--oliva);color:var(--papel);font-weight:500;font-size:16px;padding:0 22px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s, opacity .2s}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn.ancho{width:100%}
+  .btn.sec{background:transparent;border:1px solid var(--linea);color:var(--tinta)}
+  .btn.peligro{background:transparent;border:1px solid var(--rojo-suave);color:var(--rojo)}
+
+  /* ---------- cabecera ---------- */
+  header{position:sticky;top:0;z-index:20;background:var(--oliva);color:#fff}
+  .barra{display:flex;align-items:center;gap:10px;height:60px}
+  .barra img{height:30px}
+  .barra .tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75);border-left:1px solid rgba(255,255,255,.3);padding-left:10px}
+  header .icono{color:#fff}
+  .barra .esp{flex:1}
+  .icono{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--oliva)}
+  .icono svg{width:21px;height:21px}
+  .pestanas{display:flex;gap:4px}
+  .pestanas button{flex:1;height:44px;font-size:15px;color:rgba(255,255,255,.7);border-bottom:2px solid transparent}
+  .pestanas button[aria-selected="true"]{color:#fff;border-bottom-color:#fff;font-weight:500}
+  .demo{background:var(--oliva-suave);color:var(--oliva);font-size:13px;line-height:1.4;padding:9px 16px;text-align:center}
+  .demo button{text-decoration:underline;font-size:13px;color:var(--oliva)}
+
+  /* ---------- productos ---------- */
+  .cifras{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 12px}
+  .cifras div{background:var(--blanco);border:1px solid var(--linea);border-radius:12px;padding:10px 12px}
+  .cifras b{display:block;font-size:22px;font-weight:500;color:var(--oliva)}
+  .cifras span{font-size:12px;color:var(--tinta-2)}
+  .buscador{position:relative}
+  .buscador svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--tinta-2)}
+  .buscador input{width:100%;height:46px;border-radius:999px;border:1px solid var(--linea);background:var(--blanco);padding:0 16px 0 42px;font-size:16px;outline:none}
+  .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 4px;padding:0 16px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;height:34px;padding:0 14px;border-radius:999px;font-size:14px;border:1px solid var(--linea);color:var(--tinta-2)}
+  .chip[aria-pressed="true"]{background:var(--oliva);border-color:var(--oliva);color:var(--papel)}
+  .lista{padding:6px 0 110px}
+  .fila{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linea)}
+  .mini{width:58px;height:58px;border-radius:10px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#FBF8F2,var(--papel-2));display:grid;place-items:center}
+  .mini img.f{width:100%;height:100%;object-fit:cover}
+  .mini img.h{width:40%;opacity:.25}
+  .fila .txt{min-width:0;text-align:left}
+  .fila h3{font-size:15px;font-weight:500;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fila .meta{font-size:13px;color:var(--tinta-2);margin-top:2px}
+  .fila .meta b{color:var(--oliva);font-weight:500}
+  .marcas{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+  .marcas span{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--papel-2);color:var(--tinta-2)}
+  .marcas .no{background:var(--tinta);color:var(--papel)}
+  .marcas .oc{background:var(--rojo-suave);color:var(--rojo)}
+  .fila.oculta .mini,.fila.oculta h3{opacity:.5}
+  .vacio{text-align:center;padding:50px 10px;color:var(--tinta-2)}
+
+  /* interruptor */
+  .interruptor{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--tinta-2)}
+  .sw{position:relative;width:46px;height:28px;border-radius:999px;background:var(--linea);transition:background .2s;flex:none}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+  .sw[aria-checked="true"]{background:var(--oliva)}
+  .sw[aria-checked="true"]::after{transform:translateX(18px)}
+
+  .fab{position:fixed;right:max(16px,calc(50% - 294px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:25;height:54px;padding:0 22px;border-radius:999px;
+    background:var(--oliva);color:var(--papel);font-weight:500;display:flex;align-items:center;gap:8px;box-shadow:var(--sombra)}
+  .fab svg{width:20px;height:20px}
+
+  /* ---------- hoja del editor ---------- */
+  .velo{position:fixed;inset:0;background:rgba(40,38,25,.38);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+  .velo.si{opacity:1;pointer-events:auto}
+  .hoja{position:fixed;left:50%;bottom:0;z-index:50;width:min(620px,100%);height:94dvh;transform:translate(-50%,105%);
+    transition:transform .38s cubic-bezier(.2,.9,.3,1);background:var(--papel);border-radius:22px 22px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+  .hoja.si{transform:translate(-50%,0)}
+  .hoja-cab{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid var(--linea);flex:none}
+  .hoja-cab h2{font-size:18px;font-weight:500}
+  .hoja-cuerpo{overflow-y:auto;padding:16px;flex:1;overscroll-behavior:contain}
+  .hoja-acc{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--linea);flex:none}
+  .hoja-acc .btn{flex:1}
+  .hoja-acc .btn.peligro{flex:none;padding:0 16px}
+
+  .foto-campo{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;margin-bottom:18px}
+  .foto-prev{width:120px;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#FBF8F2,var(--papel-2));display:grid;place-items:center;position:relative}
+  .foto-prev img.f{width:100%;height:100%;object-fit:cover}
+  .foto-prev img.h{width:36%;opacity:.25}
+  .foto-prev .cargando{position:absolute;inset:0;background:rgba(244,239,230,.75);display:grid;place-items:center;font-size:13px;color:var(--oliva)}
+  .foto-btns{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+  .foto-btns label{cursor:pointer}
+  .foto-btns .btn{height:42px;font-size:14px;padding:0 16px}
+  .foto-btns small{font-size:12px;color:var(--tinta-2);line-height:1.4}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .opciones{background:var(--blanco);border:1px solid var(--linea);border-radius:14px;margin:4px 0 16px}
+  .opcion{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--linea);text-align:left;width:100%}
+  .opcion:last-child{border-bottom:0}
+  .opcion b{display:block;font-weight:500;font-size:15px}
+  .opcion small{font-size:12px;color:var(--tinta-2)}
+  .grupo{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-2);margin:20px 0 10px}
+  .precio-in{position:relative}
+  .precio-in::before{content:"$";position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--tinta-2)}
+  .precio-in input{padding-left:28px}
+  .contar{float:right;font-size:12px;color:var(--tinta-2)}
+
+  /* ---------- ajustes ---------- */
+  .ajustes{padding:18px 0 40px}
+  .cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .cats span{display:inline-flex;align-items:center;gap:4px;background:var(--oliva-suave);color:var(--oliva);border-radius:999px;padding:6px 6px 6px 12px;font-size:14px}
+  .cats button{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--oliva)}
+  .agregar-cat{display:flex;gap:8px}
+  .agregar-cat input{flex:1}
+  .agregar-cat .btn{height:46px;font-size:14px}
+
+  .aviso{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:70;transform:translate(-50%,12px);opacity:0;
+    background:var(--tinta);color:var(--papel);padding:10px 16px;border-radius:999px;font-size:14px;pointer-events:none;transition:all .25s;max-width:92vw;text-align:center}
+  .aviso.si{opacity:1;transform:translate(-50%,0)}
+  .aviso.mal{background:var(--rojo)}
+  .cargando-pag{padding:60px 0;text-align:center;color:var(--tinta-2)}
+</style>
+</head>
+<body>
+
+<!-- ======== Ingreso ======== -->
+<section class="ingreso" id="vistaIngreso" hidden>
+  <form id="formIngreso" autocomplete="on">
+    <img src="assets/sello-oliva.png" alt="AgoraBela">
+    <h1>Panel de AgoraBela</h1>
+    <p>Entra para administrar el catálogo</p>
+    <div class="error" id="errIngreso" hidden></div>
+    <label class="campo"><span>Correo</span><input type="email" name="email" required autocomplete="username" inputmode="email"></label>
+    <label class="campo"><span>Contraseña</span><input type="password" name="clave" required autocomplete="current-password"></label>
+    <button class="btn ancho" type="submit">Entrar</button>
+  </form>
+</section>
+
+<!-- ======== Panel ======== -->
+<div id="vistaPanel" hidden>
+  <header>
+    <div class="wrap barra">
+      <img src="assets/logo-blanco.png" alt="AgoraBela">
+      <span class="tag">Panel</span>
+      <span class="esp"></span>
+      <a class="icono" href="index.html" target="_blank" rel="noopener" aria-label="Ver catálogo" title="Ver catálogo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </a>
+      <button class="icono" id="btnSalir" aria-label="Salir" title="Salir">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
+      </button>
+    </div>
+    <div class="wrap pestanas" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="productos">Productos</button>
+      <button role="tab" aria-selected="false" data-tab="ajustes">Ajustes de la tienda</button>
+    </div>
+    <div class="demo" id="avisoDemo" hidden>
+      Modo demostración: los cambios se guardan solo en este navegador.
+      <button id="btnReiniciar">Restaurar ejemplos</button>
+    </div>
+  </header>
+
+  <!-- Productos -->
+  <main class="wrap" id="tabProductos">
+    <div class="cifras">
+      <div><b id="nTotal">0</b><span>productos</span></div>
+      <div><b id="nDisp">0</b><span>disponibles</span></div>
+      <div><b id="nAgot">0</b><span>agotados</span></div>
+    </div>
+    <label class="buscador">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="buscar" type="search" placeholder="Buscar producto…" autocomplete="off" aria-label="Buscar producto">
+    </label>
+    <div class="chips" id="filtros"></div>
+    <div class="lista" id="lista"><div class="cargando-pag">Cargando…</div></div>
+  </main>
+
+  <!-- Ajustes -->
+  <main class="wrap ajustes" id="tabAjustes" hidden>
+    <form id="formAjustes">
+      <label class="campo"><span>Mensaje de bienvenida</span>
+        <textarea name="mensaje" rows="3" maxlength="200"></textarea>
+        <small>Sale debajo del título del catálogo.</small></label>
+      <label class="campo"><span>Texto de envíos</span>
+        <input name="envios" maxlength="120"></label>
+      <label class="campo"><span>WhatsApp que recibe los pedidos</span>
+        <input name="whatsapp" inputmode="tel" placeholder="Ej. 584121234567" maxlength="20">
+        <small>Con código de país y sin «+», espacios ni guiones. Se usará en la fase 3 para el botón «Enviar pedido».</small></label>
+
+      <div class="grupo">Categorías</div>
+      <div class="cats" id="cats"></div>
+      <div class="agregar-cat campo">
+        <input id="nuevaCat" placeholder="Nueva categoría" maxlength="40">
+        <button class="btn sec" type="button" id="btnCat">Agregar</button>
+      </div>
+      <button class="btn ancho" type="submit" style="margin-top:14px">Guardar ajustes</button>
+    </form>
+  </main>
+
+  <button class="fab" id="btnNuevo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    Nuevo producto
+  </button>
+</div>
+
+<!-- ======== Editor ======== -->
+<div class="velo" id="velo"></div>
+<section class="hoja" id="editor" role="dialog" aria-modal="true" aria-labelledby="edTitulo">
+  <div class="hoja-cab">
+    <h2 id="edTitulo">Nuevo producto</h2>
+    <button class="icono" type="button" data-cerrar aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <form class="hoja-cuerpo" id="formProducto" novalidate>
+    <div class="error" id="errProducto" hidden></div>
+
+    <div class="foto-campo">
+      <div class="foto-prev" id="fotoPrev"></div>
+      <div class="foto-btns">
+        <label class="btn sec">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <span id="txtFoto">Agregar foto</span>
+          <input type="file" id="archivoFoto" accept="image/*" hidden>
+        </label>
+        <button class="btn sec" type="button" id="btnQuitarFoto" hidden>Quitar foto</button>
+        <small>Foto vertical, de frente y con buena luz. Se reduce sola antes de subirla.</small>
+      </div>
+    </div>
+
+    <label class="campo"><span>Nombre del producto *</span><input name="nombre" required maxlength="80"></label>
+    <div class="dos">
+      <label class="campo"><span>Precio (USD) *</span>
+        <div class="precio-in"><input name="precio" type="number" inputmode="decimal" min="0" step="0.01" required></div></label>
+      <label class="campo"><span>Categoría</span><select name="categoria" id="selCat"></select></label>
+    </div>
+    <label class="campo"><span>Descripción breve <em class="contar" id="contDesc"></em></span>
+      <textarea name="descripcion" rows="2" maxlength="140" placeholder="Una o dos líneas: para qué sirve y para qué cabello."></textarea></label>
+
+    <div class="opciones">
+      <button type="button" class="opcion" data-sw="disponible"><span><b>Disponible</b><small>Si lo apagas, sale como «Agotado».</small></span><span class="sw" role="switch" aria-checked="true"></span></button>
+      <button type="button" class="opcion" data-sw="nuevo"><span><b>Nuevo</b><small>Sale con la etiqueta «Nuevo» y en ese filtro.</small></span><span class="sw" role="switch" aria-checked="false"></span></button>
+      <button type="button" class="opcion" data-sw="visible"><span><b>Visible en el catálogo</b><small>Apágalo para ocultarlo sin borrarlo.</small></span><span class="sw" role="switch" aria-checked="true"></span></button>
+    </div>
+
+    <label class="campo"><span>Unidades vendidas</span>
+      <input name="vendidos" type="number" inputmode="numeric" min="0" step="1">
+      <small>Ordena el filtro «Más vendidos». Los 3 más altos llevan la etiqueta.</small></label>
+
+    <div class="grupo">Para clientes con dudas</div>
+    <label class="campo"><span>Composición</span><textarea name="composicion" rows="3" placeholder="Activos principales: aceite de argán, keratina…"></textarea></label>
+    <label class="campo"><span>Cómo se aplica</span><textarea name="modoDeUso" rows="3" placeholder="Paso a paso corto."></textarea></label>
+    <label class="campo"><span>Video corto (enlace)</span><input name="video" type="url" inputmode="url" placeholder="https://youtube.com/shorts/…">
+      <small>YouTube, Shorts o un enlace directo a un .mp4.</small></label>
+  </form>
+  <div class="hoja-acc">
+    <button class="btn peligro" type="button" id="btnBorrar" hidden>Eliminar</button>
+    <button class="btn" type="submit" form="formProducto" id="btnGuardar">Guardar</button>
+  </div>
+</section>
+
+<div class="aviso" id="aviso" role="status"></div>
+
+<script src="config.js"></script>
+<script src="productos.js"></script>
+<script src="datos.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const dinero = n => "$" + Number(n).toFixed(2);
+  const HOJA = "assets/hoja-oliva.png";
+
+  let productos = [], ajustes = { categorias: [] }, filtro = "todos", texto = "";
+
+  /* ---------- aviso ---------- */
+  let ta;
+  function aviso(txt, mal = false) {
+    const a = $("#aviso"); a.textContent = txt; a.classList.toggle("mal", mal); a.classList.add("si");
+    clearTimeout(ta); ta = setTimeout(() => a.classList.remove("si"), mal ? 4200 : 1800);
+  }
+
+  /* ---------- arranque e ingreso ---------- */
+  async function iniciar() {
+    try {
+      const s = await AB.sesion();
+      if (s) return mostrarPanel();
+    } catch (e) { console.error(e); }
+    $("#vistaIngreso").hidden = false;
+  }
+  $("#formIngreso").addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = e.target, b = f.querySelector("button");
+    $("#errIngreso").hidden = true; b.disabled = true; b.textContent = "Entrando…";
+    try {
+      await AB.entrar(f.email.value.trim(), f.clave.value);
+      $("#vistaIngreso").hidden = true; f.reset(); mostrarPanel();
+    } catch (err) {
+      $("#errIngreso").textContent = err.message; $("#errIngreso").hidden = false;
+    } finally { b.disabled = false; b.textContent = "Entrar"; }
+  });
+  $("#btnSalir").addEventListener("click", async () => {
+    if (!AB.remoto) { aviso("En modo demostración no hay sesión que cerrar."); return; }
+    await AB.salir(); location.reload();
+  });
+
+  async function mostrarPanel() {
+    $("#vistaPanel").hidden = false;
+    $("#avisoDemo").hidden = AB.remoto;
+    try {
+      [productos, ajustes] = await Promise.all([AB.todos(), AB.ajustes()]);
+    } catch (e) {
+      $("#lista").innerHTML = `<div class="vacio">No se pudieron cargar los productos.<br>${esc(e.message)}</div>`;
+      return;
+    }
+    pintarFiltros(); pintarLista(); pintarAjustes();
+  }
+  $("#btnReiniciar").addEventListener("click", async () => {
+    if (!confirm("¿Borrar los cambios de la demostración y volver a los productos de ejemplo?")) return;
+    AB.reiniciarDemo(); [productos, ajustes] = await Promise.all([AB.todos(), AB.ajustes()]);
+    pintarLista(); pintarAjustes(); aviso("Ejemplos restaurados");
+  });
+
+  /* ---------- pestañas ---------- */
+  document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
+    const prod = b.dataset.tab === "productos";
+    $("#tabProductos").hidden = !prod; $("#tabAjustes").hidden = prod; $("#btnNuevo").hidden = !prod;
+    scrollTo(0, 0);
+  }));
+
+  /* ---------- lista de productos ---------- */
+  const FILTROS = [["todos","Todos"],["disponibles","Disponibles"],["agotados","Agotados"],["nuevos","Nuevos"],["ocultos","Ocultos"]];
+  function pintarFiltros() {
+    $("#filtros").innerHTML = FILTROS.map(([v,t]) => `<button class="chip" data-v="${v}" aria-pressed="${v===filtro}">${t}</button>`).join("");
+  }
+  $("#filtros").addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    filtro = b.dataset.v; pintarFiltros(); pintarLista();
+  });
+  $("#buscar").addEventListener("input", e => { texto = e.target.value; pintarLista(); });
+
+  const mini = p => `<div class="mini">${p.foto ? `<img class="f" src="${esc(p.foto)}" alt="" loading="lazy">` : `<img class="h" src="${HOJA}" alt="">`}</div>`;
+
+  function pintarLista() {
+    $("#nTotal").textContent = productos.length;
+    $("#nDisp").textContent = productos.filter(p => p.disponible).length;
+    $("#nAgot").textContent = productos.filter(p => !p.disponible).length;
+    const q = norm(texto.trim());
+    const r = productos.filter(p =>
+      (!q || norm(p.nombre + " " + p.categoria).includes(q)) &&
+      (filtro === "todos" || (filtro === "disponibles" && p.disponible) || (filtro === "agotados" && !p.disponible) ||
+       (filtro === "nuevos" && p.nuevo) || (filtro === "ocultos" && p.visible === false)));
+    if (!productos.length) { $("#lista").innerHTML = `<div class="vacio">Todavía no hay productos.<br>Toca «Nuevo producto» para cargar el primero.</div>`; return; }
+    if (!r.length) { $("#lista").innerHTML = `<div class="vacio">Ningún producto coincide.</div>`; return; }
+    $("#lista").innerHTML = r.map(p => `
+      <div class="fila ${p.visible === false ? "oculta" : ""}">
+        <button data-editar="${esc(p.id)}" aria-label="Editar ${esc(p.nombre)}">${mini(p)}</button>
+        <button class="txt" data-editar="${esc(p.id)}">
+          <h3>${esc(p.nombre)}</h3>
+          <div class="meta"><b>${dinero(p.precio)}</b> · ${esc(p.categoria || "Sin categoría")}</div>
+          <div class="marcas">
+            ${!p.disponible ? `<span class="no">Agotado</span>` : ""}
+            ${p.nuevo ? `<span>Nuevo</span>` : ""}
+            ${p.visible === false ? `<span class="oc">Oculto</span>` : ""}
+          </div>
+        </button>
+        <div class="interruptor">
+          <button class="sw" role="switch" aria-checked="${!!p.disponible}" data-disp="${esc(p.id)}" aria-label="Disponible: ${esc(p.nombre)}"></button>
+          <span>${p.disponible ? "Hay" : "Agotado"}</span>
+        </div>
+      </div>`).join("");
+  }
+
+  $("#lista").addEventListener("click", async e => {
+    const sw = e.target.closest("[data-disp]");
+    if (sw) {
+      const p = productos.find(x => x.id === sw.dataset.disp); if (!p) return;
+      const antes = p.disponible; p.disponible = !antes; pintarLista();
+      try { await AB.cambiar(p.id, { disponible: p.disponible }); aviso(p.disponible ? "Marcado como disponible" : "Marcado como agotado"); }
+      catch (err) { p.disponible = antes; pintarLista(); aviso("No se guardó: " + err.message, true); }
+      return;
+    }
+    const ed = e.target.closest("[data-editar]");
+    if (ed) abrirEditor(productos.find(x => x.id === ed.dataset.editar));
+  });
+  $("#btnNuevo").addEventListener("click", () => abrirEditor(null));
+
+  /* ---------- editor ---------- */
+  const F = $("#formProducto");
+  let actual = null, fotoUrl = "", fotoSubida = null, subiendo = false;
+
+  function pintarFoto(cargando = false) {
+    $("#fotoPrev").innerHTML = (fotoUrl ? `<img class="f" src="${esc(fotoUrl)}" alt="">` : `<img class="h" src="${HOJA}" alt="">`) +
+      (cargando ? `<div class="cargando">Subiendo…</div>` : "");
+    $("#txtFoto").textContent = fotoUrl ? "Cambiar foto" : "Agregar foto";
+    $("#btnQuitarFoto").hidden = !fotoUrl;
+  }
+  function opcionesCategoria(valor) {
+    const lista = [...ajustes.categorias];
+    if (valor && !lista.includes(valor)) lista.push(valor);
+    $("#selCat").innerHTML = `<option value="">Sin categoría</option>` + lista.map(c => `<option ${c === valor ? "selected" : ""}>${esc(c)}</option>`).join("");
+  }
+  const sw = (n, v) => { const s = F.querySelector(`[data-sw="${n}"] .sw`); if (v !== undefined) s.setAttribute("aria-checked", !!v); return s.getAttribute("aria-checked") === "true"; };
+  F.querySelectorAll("[data-sw]").forEach(b => b.addEventListener("click", () => sw(b.dataset.sw, !sw(b.dataset.sw))));
+
+  function abrirEditor(p) {
+    actual = p; fotoSubida = null;
+    $("#edTitulo").textContent = p ? "Editar producto" : "Nuevo producto";
+    $("#errProducto").hidden = true;
+    F.reset();
+    F.nombre.value = p?.nombre || "";
+    F.precio.value = p ? p.precio : "";
+    opcionesCategoria(p?.categoria || "");
+    F.descripcion.value = p?.descripcion || "";
+    F.vendidos.value = p?.vendidos ?? 0;
+    F.composicion.value = p?.composicion || "";
+    F.modoDeUso.value = p?.modoDeUso || "";
+    F.video.value = p?.video || "";
+    sw("disponible", p ? p.disponible : true); sw("nuevo", p ? p.nuevo : true); sw("visible", p ? p.visible !== false : true);
+    fotoUrl = p?.foto || ""; pintarFoto();
+    contar();
+    $("#btnBorrar").hidden = !p;
+    $("#editor").classList.add("si"); $("#velo").classList.add("si"); document.body.style.overflow = "hidden";
+    F.scrollTop = 0;
+    if (!p) setTimeout(() => F.nombre.focus(), 350);
+  }
+  function cerrarEditor() {
+    if (fotoSubida && fotoSubida !== actual?.foto) AB.quitarFoto(fotoSubida).catch(() => {}); // foto subida sin guardar
+    $("#editor").classList.remove("si"); $("#velo").classList.remove("si"); document.body.style.overflow = "";
+    actual = null;
+  }
+  $("#velo").addEventListener("click", cerrarEditor);
+  document.querySelector("#editor [data-cerrar]").addEventListener("click", cerrarEditor);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#editor").classList.contains("si")) cerrarEditor(); });
+
+  const contar = () => $("#contDesc").textContent = `${F.descripcion.value.length}/140`;
+  F.descripcion.addEventListener("input", contar);
+
+  $("#archivoFoto").addEventListener("change", async e => {
+    const file = e.target.files[0]; e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { aviso("Ese archivo no es una imagen.", true); return; }
+    subiendo = true; pintarFoto(true); $("#btnGuardar").disabled = true;
+    try {
+      const url = await AB.subirFoto(file);
+      if (fotoSubida && fotoSubida !== actual?.foto) AB.quitarFoto(fotoSubida).catch(() => {});
+      fotoUrl = fotoSubida = url;
+    } catch (err) { aviso("No se pudo subir la foto: " + err.message, true); }
+    finally { subiendo = false; pintarFoto(); $("#btnGuardar").disabled = false; }
+  });
+  $("#btnQuitarFoto").addEventListener("click", () => { fotoUrl = ""; pintarFoto(); });
+
+  F.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (subiendo) return;
+    const nombre = F.nombre.value.trim(), precio = parseFloat(F.precio.value);
+    const errores = [];
+    if (!nombre) errores.push("Escribe el nombre del producto.");
+    if (!(precio >= 0)) errores.push("Escribe un precio válido (ej. 14.50).");
+    const video = F.video.value.trim();
+    if (video && !/^https?:\/\//i.test(video)) errores.push("El enlace del video debe empezar con https://");
+    if (errores.length) { $("#errProducto").innerHTML = errores.map(esc).join("<br>"); $("#errProducto").hidden = false; F.scrollTop = 0; return; }
+
+    const p = {
+      ...(actual || {}),
+      nombre, precio: Math.round(precio * 100) / 100,
+      categoria: F.categoria.value, descripcion: F.descripcion.value.trim(),
+      disponible: sw("disponible"), nuevo: sw("nuevo"), visible: sw("visible"),
+      vendidos: Math.max(0, parseInt(F.vendidos.value) || 0),
+      composicion: F.composicion.value.trim(), modoDeUso: F.modoDeUso.value.trim(), video,
+      foto: fotoUrl
+    };
+    const b = $("#btnGuardar"); b.disabled = true; b.textContent = "Guardando…";
+    try {
+      const fotoVieja = actual?.foto;
+      const g = await AB.guardar(p);
+      const i = productos.findIndex(x => x.id === g.id);
+      if (i >= 0) productos[i] = g; else productos.unshift(g);
+      if (fotoVieja && fotoVieja !== g.foto) AB.quitarFoto(fotoVieja).catch(() => {});
+      fotoSubida = null;
+      cerrarEditor(); pintarLista(); aviso(i >= 0 ? "Cambios guardados" : "Producto creado");
+    } catch (err) {
+      $("#errProducto").textContent = "No se pudo guardar: " + err.message; $("#errProducto").hidden = false; F.scrollTop = 0;
+    } finally { b.disabled = false; b.textContent = "Guardar"; }
+  });
+
+  $("#btnBorrar").addEventListener("click", async () => {
+    if (!actual || !confirm(`¿Eliminar «${actual.nombre}»? No se puede deshacer.\nSi solo quieres esconderlo, apaga «Visible en el catálogo».`)) return;
+    try {
+      await AB.borrar(actual);
+      productos = productos.filter(x => x.id !== actual.id);
+      fotoSubida = null; cerrarEditor(); pintarLista(); aviso("Producto eliminado");
+    } catch (err) { aviso("No se pudo eliminar: " + err.message, true); }
+  });
+
+  /* ---------- ajustes ---------- */
+  const FA = $("#formAjustes");
+  let cats = [];
+  function pintarAjustes() {
+    FA.mensaje.value = ajustes.mensaje || ""; FA.envios.value = ajustes.envios || ""; FA.whatsapp.value = ajustes.whatsapp || "";
+    cats = [...(ajustes.categorias || [])]; pintarCats();
+  }
+  function pintarCats() {
+    $("#cats").innerHTML = cats.map((c, i) => `<span>${esc(c)}<button type="button" data-quitar="${i}" aria-label="Quitar ${esc(c)}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>`).join("")
+      || `<small style="color:var(--tinta-2)">Sin categorías.</small>`;
+  }
+  $("#cats").addEventListener("click", e => { const b = e.target.closest("[data-quitar]"); if (b) { cats.splice(+b.dataset.quitar, 1); pintarCats(); } });
+  function agregarCat() {
+    const v = $("#nuevaCat").value.trim(); if (!v) return;
+    if (!cats.some(c => norm(c) === norm(v))) cats.push(v);
+    $("#nuevaCat").value = ""; pintarCats(); $("#nuevaCat").focus();
+  }
+  $("#btnCat").addEventListener("click", agregarCat);
+  $("#nuevaCat").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); agregarCat(); } });
+
+  FA.addEventListener("submit", async e => {
+    e.preventDefault();
+    const wa = FA.whatsapp.value.replace(/\D/g, "");
+    if (wa && (wa.length < 10 || wa.length > 15)) { aviso("Revisa el número de WhatsApp: con código de país, ej. 584121234567", true); return; }
+    const a = { mensaje: FA.mensaje.value.trim(), envios: FA.envios.value.trim(), whatsapp: wa, categorias: cats };
+    const b = FA.querySelector("[type=submit]"); b.disabled = true;
+    try { await AB.guardarAjustes(a); ajustes = a; FA.whatsapp.value = wa; aviso("Ajustes guardados"); }
+    catch (err) { aviso("No se guardó: " + err.message, true); }
+    finally { b.disabled = false; }
+  });
+
+  iniciar();
+})();
+</script>
+</body>
+</html>
