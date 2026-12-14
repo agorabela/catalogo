@@ -34,7 +34,7 @@
     font-family:"Jost",system-ui,-apple-system,"Segoe UI",sans-serif;
     background:var(--papel);
     color:var(--tinta);
-    min-height:100dvh;
+    min-height:100dvh;display:flex;flex-direction:column;
     /* grano sutil de papel */
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .37 0 0 0 0 .35 0 0 0 0 .22 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     -webkit-font-smoothing:antialiased;
@@ -156,8 +156,12 @@
   .vacio img{width:44px;margin:0 auto 12px;opacity:.35}
 
   /* ---------- Pie de página ---------- */
-  footer{border-top:1px solid var(--linea);padding:30px 0 120px;text-align:center;color:var(--tinta-2);font-size:13px;line-height:1.6}
-  footer img{width:96px;margin:0 auto 14px;opacity:.9}
+  main{flex:1 0 auto;width:100%}
+  body>header,body>footer{width:100%}
+  footer{background:var(--oliva);color:var(--papel);margin-top:10px;padding:30px 0 calc(28px + env(safe-area-inset-bottom));text-align:center;font-size:13px;line-height:1.6;transition:padding .35s}
+  footer p{opacity:.85}
+  footer img{width:96px;margin:0 auto 14px}
+  body.con-carrito footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
   /* ---------- Barra flotante del carrito ---------- */
   .flotante{
@@ -379,7 +383,7 @@
 
 <footer>
   <div class="wrap">
-    <img src="assets/sello-oliva.png" alt="">
+    <img src="assets/sello-crema.png" alt="">
     <p id="envios"></p>
     <p>Precios en dólares. Arma tu carrito y envíanos tu pedido.</p>
   </div>
@@ -562,6 +566,7 @@
     $("#flotCant").textContent = n === 1 ? "1 producto" : `${n} productos`;
     $("#flotTotal").textContent = dinero(t);
     $("#flotante").classList.toggle("si", n > 0 && !abierta);
+    document.body.classList.toggle("con-carrito", n > 0);
     pintar(false);
   }
 
